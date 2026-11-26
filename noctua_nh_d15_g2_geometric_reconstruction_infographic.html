@@ -1,0 +1,1701 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noctua NH-D15 G2 — Independent Geometric Reconstruction</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #F4F7FB;
+            color: #0F172A;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 640px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 310px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        .plotly-container {
+            position: relative;
+            width: 100%;
+            height: 440px;
+            max-height: 520px;
+        }
+        .blueprint-canvas-wrap {
+            position: relative;
+            width: 100%;
+            background-color: #0B192C;
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+        .card-elevation {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.05), 0 2px 4px -2px rgba(15, 23, 42, 0.04);
+            transition: box-shadow 0.2s ease, transform 0.2s ease;
+        }
+        .card-elevation:hover {
+            box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08), 0 4px 6px -4px rgba(15, 23, 42, 0.05);
+        }
+    </style>
+</head>
+<body data-palette="Brilliant Blues and Thermal Copper" data-graphics="Canvas-WebGL-Only-No-SVG-No-Mermaid">
+
+    <nav class="sticky top-0 z-50 bg-[#0B192C]/95 backdrop-blur-md border-b border-slate-800 text-white">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-14">
+                <div class="flex items-center space-x-3">
+                    <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#0052CC] text-white font-mono-tech font-bold text-sm">G2</span>
+                    <span class="font-bold tracking-tight text-sm sm:text-base">NH-D15 G2 <span class="text-cyan-400 font-normal hidden sm:inline">| Thermal Geometry Model</span></span>
+                </div>
+                <div class="hidden md:flex items-center space-x-1 text-xs font-medium">
+                    <a href="#overview" class="px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">KPIs &amp; Closure</a>
+                    <a href="#fin-stacks" class="px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">Fin Stacks</a>
+                    <a href="#blueprints" class="px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">Orthographic Views</a>
+                    <a href="#heatpipes" class="px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">8-Pipe Routing</a>
+                    <a href="#surface-area" class="px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">Surface Area</a>
+                    <a href="#register" class="px-3 py-2 rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition">Register &amp; Audit</a>
+                </div>
+                <div class="text-xs font-mono-tech text-amber-400 bg-amber-500/10 border border-amber-500/30 px-2.5 py-1 rounded">
+                    STD SKU (MED CONVEX)
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="bg-gradient-to-br from-[#0B192C] via-[#102A4C] to-[#0052CC] text-white py-12 sm:py-16 border-b border-blue-900">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-wrap items-center gap-2 mb-4">
+                <span class="px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-cyan-500/20 text-cyan-300 border border-cyan-400/30">Academic Heat &amp; Mass Transfer Reference</span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono-tech bg-white/10 text-slate-200 border border-white/15">Origin: CPU IHS Center (0, 0, 0)</span>
+                <span class="px-3 py-1 rounded-full text-xs font-mono-tech bg-orange-500/20 text-orange-300 border border-orange-400/30">Evidence Classes A–E</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight max-w-4xl">
+                Independent Geometric Reconstruction of the Noctua NH-D15 G2
+            </h1>
+            <p class="mt-4 text-base sm:text-lg text-blue-100 max-w-3xl leading-relaxed">
+                Reconciled fin-array dimensions, asymmetric airflow-axis depth partitioning, three-dimensional heat-pipe centerline trajectories, and convective surface-area bounds derived for MATLAB and Python theoretical thermal modelling.
+            </p>
+            <div class="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-4xl text-xs">
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-3.5 border border-white/15">
+                    <div class="text-cyan-300 font-mono-tech font-semibold">X-AXIS (LATERAL WIDTH)</div>
+                    <div class="text-slate-200 mt-1">150.0 mm span across airflow; +X points toward upper motherboard edge (+10 mm PCIe offset).</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-3.5 border border-white/15">
+                    <div class="text-cyan-300 font-mono-tech font-semibold">Y-AXIS (VERTICAL HEIGHT)</div>
+                    <div class="text-slate-200 mt-1">Normal to CPU IHS (Y = 0) up to exposed heat-pipe tips at Y = +168.0 mm.</div>
+                </div>
+                <div class="bg-white/10 backdrop-blur-sm rounded-lg p-3.5 border border-white/15">
+                    <div class="text-cyan-300 font-mono-tech font-semibold">Z-AXIS (AIRFLOW DEPTH)</div>
+                    <div class="text-slate-200 mt-1">Front intake (−Z) through asymmetric towers &amp; center fan to rear exhaust (+Z, 127 mm bare).</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-16">
+
+        <section id="overview" class="space-y-6">
+            <div>
+                <div class="flex items-center space-x-2 text-xs font-mono-tech uppercase tracking-wider text-[#0052CC] font-bold">
+                    <span>Section 01</span>
+                    <span>•</span>
+                    <span>System Envelope &amp; Conservation Constraints</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Core Geometric KPIs &amp; Mass-Depth Closure</h2>
+                <p class="mt-2 text-slate-600 max-w-4xl leading-relaxed">
+                    Cross-verifying Noctua's live product specifications against independent hardware teardowns (Gamers Nexus, Overclocking.com, TweakTown, Expreview, and HWCooling) establishes hard physical boundary conditions for the standard medium-convexity NH-D15 G2. Applying conservation of bare heatsink mass (1,180 g) and axial fan-mounting depth (127 mm bare vs. 152 mm dual-fan) resolves unstated internal dimensions without fabricating unsupported CAD tolerances.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div class="card-elevation rounded-xl p-5 border-t-4 border-t-[#0052CC]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Bare Heatsink Envelope</span>
+                        <span class="px-2 py-0.5 text-xs font-mono-tech font-semibold rounded bg-blue-50 text-[#0052CC]">Class A</span>
+                    </div>
+                    <div class="mt-3 text-2xl sm:text-3xl font-extrabold font-mono-tech text-slate-900">168×150×127</div>
+                    <div class="text-xs font-mono-tech text-slate-500 mt-0.5">mm (H × W × D bare)</div>
+                    <p class="mt-3 text-xs text-slate-600 leading-relaxed">
+                        Expands to <strong class="text-slate-800">152 mm</strong> depth with two 140×140×25 mm NF-A14x25r G2 fans; corrects the 152 mm bare typo in Noctua's English PDF sheet.
+                    </p>
+                </div>
+
+                <div class="card-elevation rounded-xl p-5 border-t-4 border-t-[#06B6D4]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Soldered Fin Count</span>
+                        <span class="px-2 py-0.5 text-xs font-mono-tech font-semibold rounded bg-cyan-50 text-cyan-800">Class A/B</span>
+                    </div>
+                    <div class="mt-3 text-2xl sm:text-3xl font-extrabold font-mono-tech text-slate-900">116 Fins</div>
+                    <div class="text-xs font-mono-tech text-slate-500 mt-0.5">58 per tower (51 full + 7 short)</div>
+                    <p class="mt-3 text-xs text-slate-600 leading-relaxed">
+                        Nickel-plated aluminium plates spaced at <strong class="text-slate-800">1.60 mm</strong> clear air gap (<strong class="text-slate-800">1.98 mm</strong> nominal pitch), adding 26 fins over the original NH-D15.
+                    </p>
+                </div>
+
+                <div class="card-elevation rounded-xl p-5 border-t-4 border-t-[#F97316]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Exposed Fin Area</span>
+                        <span class="px-2 py-0.5 text-xs font-mono-tech font-semibold rounded bg-orange-50 text-orange-800">Class D</span>
+                    </div>
+                    <div class="mt-3 text-2xl sm:text-3xl font-extrabold font-mono-tech text-slate-900">14,796 cm²</div>
+                    <div class="text-xs font-mono-tech text-slate-500 mt-0.5">1.480 m² (1.367–1.572 m²)</div>
+                    <p class="mt-3 text-xs text-slate-600 leading-relaxed">
+                        Net convective fin area excluding soldered pipe holes and edge cutouts (<strong class="text-slate-800">7,038 cm²</strong> front + <strong class="text-slate-800">7,759 cm²</strong> rear), matching Noctua's +20% claim.
+                    </p>
+                </div>
+
+                <div class="card-elevation rounded-xl p-5 border-t-4 border-t-[#4F46E5]">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Eight Heat-Pipes</span>
+                        <span class="px-2 py-0.5 text-xs font-mono-tech font-semibold rounded bg-indigo-50 text-indigo-800">Class A/D</span>
+                    </div>
+                    <div class="mt-3 text-2xl sm:text-3xl font-extrabold font-mono-tech text-slate-900">8 × 6.0 mm</div>
+                    <div class="text-xs font-mono-tech text-slate-500 mt-0.5">OD Ni-Cu | 3.11 m total length</div>
+                    <p class="mt-3 text-xs text-slate-600 leading-relaxed">
+                        Packed side-by-side at <strong class="text-slate-800">6.29 mm</strong> base pitch across the <strong class="text-slate-800">44.6×51.6 mm</strong> medium-convex copper coldplate.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card-elevation rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">1,180 g Bare Heatsink Mass Closure</h3>
+                            <span class="text-xs font-mono-tech text-slate-500">Class D Closure</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                            Subtracting estimated masses for eight hollow copper pipes (~230 g), the machined copper coldplate (~115 g), and the SecuFirm2+ steel crossbar (~55 g) from 1,180 g allocates ~780 g to the 116 nickel-plated aluminium fins, bounding individual fin thickness to <strong class="text-slate-900">0.38 mm (0.35–0.43 mm)</strong>.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="massBreakdownChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card-elevation rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">Airflow-Axis (Z) Depth Decomposition</h3>
+                            <span class="text-xs font-mono-tech text-slate-500">127 mm → 152 mm</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                            Noctua trims the front tower depth by <strong class="text-slate-900">5.0 mm</strong> relative to the rear tower to balance aerodynamic impedance between intake and center fans. Housing a 25.0 mm center fan inside the inter-tower space sets nominal depths of <strong class="text-slate-900">47.5 mm (front)</strong>, <strong class="text-slate-900">27.0 mm (gap)</strong>, and <strong class="text-slate-900">52.5 mm (rear)</strong>.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="depthDecompositionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="fin-stacks" class="space-y-6">
+            <div>
+                <div class="flex items-center space-x-2 text-xs font-mono-tech uppercase tracking-wider text-[#0052CC] font-bold">
+                    <span>Section 02</span>
+                    <span>•</span>
+                    <span>Part A: Fin Tower Reconstruction</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Fin Spacing Reconciliation &amp; Asymmetric Stack Profiles</h2>
+                <p class="mt-2 text-slate-600 max-w-4xl leading-relaxed">
+                    Both fin towers share identical vertical stacking (58 fins: 51 full-width upper plates and 7 shortened lower plates) and leading/trailing edge profiling, but differ by 5.0 mm in airflow depth and top-fin branding. Reconciling Noctua's 1.6 mm spacing specification against the 59 mm single-fan RAM clearance window confirms 1.60 mm is the clear inter-fin air gap rather than center-to-center pitch.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 card-elevation rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">Fin Pitch &amp; Stack Height Across Spacing Hypotheses</h3>
+                            <span class="text-xs font-mono-tech text-slate-500">58 Fins / Tower</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                            Treating 1.60 mm as center-to-center pitch collapses stack height to 91.6 mm, lifting Fin #1 to ~78 mm above the motherboard PCB and rendering the 7 shortened lower fins redundant. Treating 1.60 mm as the clear air gap places Fin #1 at Y = 49.1 mm above the IHS (~56–57 mm above PCB), mechanically explaining the 7 recessed fins required for ≥59 mm RAM clearance.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="finSpacingChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 flex flex-col gap-5">
+                    <div class="card-elevation rounded-xl p-5 border-l-4 border-l-[#0052CC]">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900">Front Fin Tower (Intake Side, −Z)</h3>
+                            <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-blue-50 text-[#0052CC]">Z ∈ [−61.0, −13.5]</span>
+                        </div>
+                        <ul class="mt-3 space-y-2 text-xs text-slate-600">
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Full Fin Bounding Envelope (Fins #8–#58):</span>
+                                <span class="font-mono-tech font-semibold text-slate-900">150.0 × 47.5 mm</span>
+                            </li>
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Shortened Lower Fins (Fins #1–#7, 5 pipes):</span>
+                                <span class="font-mono-tech font-semibold text-slate-900">~84.0 × 35.0 mm</span>
+                            </li>
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Stack Height / Fin Thickness / Pitch:</span>
+                                <span class="font-mono-tech font-semibold text-slate-900">113.2 / 0.38 / 1.98 mm</span>
+                            </li>
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Top Fin (#58) Surface Detail:</span>
+                                <span class="font-semibold text-slate-800">Bare Ni-Al (No Logo)</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Total Exposed Fin Surface Area:</span>
+                                <span class="font-mono-tech font-bold text-[#0052CC]">7,037.6 cm² (0.704 m²)</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="card-elevation rounded-xl p-5 border-l-4 border-l-[#06B6D4]">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900">Rear Fin Tower (Exhaust Side, +Z)</h3>
+                            <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-cyan-50 text-cyan-800">Z ∈ [+13.5, +66.0]</span>
+                        </div>
+                        <ul class="mt-3 space-y-2 text-xs text-slate-600">
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Full Fin Bounding Envelope (Fins #8–#58):</span>
+                                <span class="font-mono-tech font-semibold text-slate-900">150.0 × 52.5 mm</span>
+                            </li>
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Shortened Lower Fins (Fins #1–#7, 5 pipes):</span>
+                                <span class="font-mono-tech font-semibold text-slate-900">~84.0 × 35.0 mm</span>
+                            </li>
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Stack Height / Fin Thickness / Pitch:</span>
+                                <span class="font-mono-tech font-semibold text-slate-900">113.2 / 0.38 / 1.98 mm</span>
+                            </li>
+                            <li class="flex justify-between border-b border-slate-100 pb-1">
+                                <span>Top Fin (#58) Surface Detail:</span>
+                                <span class="font-semibold text-slate-800">Stamped Noctua Emblem</span>
+                            </li>
+                            <li class="flex justify-between">
+                                <span>Total Exposed Fin Surface Area:</span>
+                                <span class="font-mono-tech font-bold text-cyan-700">7,758.7 cm² (0.776 m²)</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-slate-900 text-slate-200 rounded-xl p-4 text-xs leading-relaxed">
+                        <span class="text-amber-400 font-mono-tech font-bold uppercase block mb-1">Shared Stamped Edge &amp; Aerodynamic Features</span>
+                        Both stacks incorporate a central shallow V-chevron cutout, three sawtooth serrations per lateral flank, recessed fan-clip grooves flanked by raised outer fan shoulders, and folded lateral edge interlock tabs that prevent spanwise air bypass and eliminate acoustic fin rattle.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="blueprints" class="space-y-6">
+            <div>
+                <div class="flex items-center space-x-2 text-xs font-mono-tech uppercase tracking-wider text-[#0052CC] font-bold">
+                    <span>Section 03</span>
+                    <span>•</span>
+                    <span>Deliverable 04: Dimensioned Orthographic Projections</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Parametric Top (X-Z), Front (X-Y) &amp; Side (Y-Z) Views</h2>
+                <p class="mt-2 text-slate-600 max-w-4xl leading-relaxed">
+                    Rendered directly onto an HTML5 engineering canvas in the unified right-handed coordinate frame anchored at the CPU coldplate center (0, 0, 0). Use the projection controls below to inspect the +10 mm asymmetric PCIe x16 lateral tower shift, the 7-fin lower RAM/VRM clearance recesses, and the 140 mm fan overhangs.
+                </p>
+            </div>
+
+            <div class="card-elevation rounded-xl p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-semibold">
+                        <button type="button" data-view="all" class="blueprint-btn px-3 py-1.5 rounded-md bg-[#0052CC] text-white shadow-sm transition">Composite 3-View</button>
+                        <button type="button" data-view="top" class="blueprint-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Top Plane (X-Z)</button>
+                        <button type="button" data-view="front" class="blueprint-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Front Intake (X-Y)</button>
+                        <button type="button" data-view="side" class="blueprint-btn px-3 py-1.5 rounded-md text-slate-600 hover:text-slate-900 transition">Side Profile (Y-Z)</button>
+                    </div>
+                    <div class="flex items-center space-x-4 text-xs">
+                        <label class="inline-flex items-center space-x-2 cursor-pointer select-none font-medium text-slate-700">
+                            <input type="checkbox" id="toggleFansCheck" checked class="rounded text-[#0052CC] focus:ring-[#0052CC]">
+                            <span>Overlay 2× NF-A14x25r G2 Fans (152 mm)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="blueprint-canvas-wrap border border-slate-800 shadow-inner">
+                    <canvas id="orthographicCanvas" class="w-full block" style="height: 520px;"></canvas>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2 text-xs text-slate-600">
+                    <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200">
+                        <span class="font-mono-tech font-bold text-[#0052CC] block mb-1">TOP VIEW (X-Z PLANE)</span>
+                        Shows the 44.6×51.6 mm base centered at (0,0) beneath the 150 mm towers shifted to X ∈ [−65.0, +85.0] mm (+10 mm PCIe clearance offset) and the 27.0 mm inter-tower fan slot.
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200">
+                        <span class="font-mono-tech font-bold text-cyan-700 block mb-1">FRONT VIEW (X-Y PLANE)</span>
+                        Illustrates Fins #8–#58 (150 mm wide, Y ∈ [62.9, 162.3] mm) atop the 7 narrowed lower fins (~84 mm wide, Y ∈ [49.1, 61.3] mm) spanning the 5 inner pipes while outer pipes HP1, HP7, and HP8 enter at Fin #8.
+                    </div>
+                    <div class="bg-slate-50 rounded-lg p-3.5 border border-slate-200">
+                        <span class="font-mono-tech font-bold text-orange-600 block mb-1">SIDE VIEW (Y-Z PLANE)</span>
+                        Contrasts the 47.5 mm front tower against the 52.5 mm rear tower, lower depth recesses (~35 mm) for ≥59 mm single-fan RAM clearance, and the 21 mm lower fan overhang cooling motherboard VRMs.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="heatpipes" class="space-y-6">
+            <div>
+                <div class="flex items-center space-x-2 text-xs font-mono-tech uppercase tracking-wider text-[#0052CC] font-bold">
+                    <span>Section 04</span>
+                    <span>•</span>
+                    <span>Part B &amp; Deliverable 05: Eight-Heatpipe Routing</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">3D U-Bend Centerline Trajectories &amp; Segment Lengths</h2>
+                <p class="mt-2 text-slate-600 max-w-4xl leading-relaxed">
+                    Because eight 6.0 mm outer-diameter pipes span 48.0 mm side-by-side (exceeding the 44.6 mm base depth), all eight pipes necessarily run parallel to the Z airflow axis and pack across the 51.6 mm base width at a 6.29 mm pitch. Upon exiting the coldplate at Z = ±22.3 mm, the pipes execute asymmetric 3D compound bends to accommodate the +10 mm tower offset and fan out across the 150 mm fin width.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <div class="lg:col-span-7 card-elevation rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">Interactive 3D WebGL Heat-Pipe Routing Model</h3>
+                            <span class="text-xs font-mono-tech px-2 py-0.5 rounded bg-orange-50 text-orange-700">WebGL 3D Canvas</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-3 leading-relaxed">
+                            Drag to orbit and inspect all eight U-shaped centerlines (<strong class="text-slate-900">HP1</strong> on the −X PCIe edge to <strong class="text-slate-900">HP8</strong> on the +X VRM edge) ascending from the copper evaporator block through the Front and Rear fin tower bounding volumes.
+                        </p>
+                    </div>
+                    <div id="plotlyHeatpipe3D" class="plotly-container rounded-lg border border-slate-200 bg-slate-50"></div>
+                </div>
+
+                <div class="lg:col-span-5 card-elevation rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">Centerline Length Breakdown (HP1–HP8)</h3>
+                            <span class="text-xs font-mono-tech text-slate-500">Mean: 389.0 mm</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                            Inner pipes (HP2–HP6) pass through all 58 fins per tower (<strong class="text-slate-900">226.4 mm</strong> total condenser length), whereas outer flared pipes (HP1, HP7, HP8) bypass Fins #1–#7 and enter at Fin #8 (<strong class="text-slate-900">198.4 mm</strong> condenser length) with longer adiabatic elbows.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="heatpipeLengthChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-elevation rounded-xl p-6 border-l-4 border-l-amber-500">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <h3 class="text-base font-bold text-slate-900">Internal Heat-Pipe Construction Audit (Non-Destructive Boundary)</h3>
+                    <span class="px-2.5 py-0.5 text-xs font-mono-tech font-semibold rounded bg-amber-100 text-amber-900">Class E Priors (Unverified Internally)</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-600 mb-4 leading-relaxed">
+                    Neither Noctua's technical documentation nor any reviewed independent teardown (Gamers Nexus, TweakTown, Overclocking.com, Igor'sLAB, Expreview) destructively sectioned an NH-D15 G2 heatpipe. In strict adherence to research discipline, internal pipe dimensions are marked <strong class="text-slate-900">Unknown</strong> and paired with bounded Class E engineering priors for 1D vapor-wick thermal resistance modelling:
+                </p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="font-mono-tech font-bold text-slate-800">Tube-Wall Thickness (t_w)</div>
+                        <div class="text-amber-700 font-semibold mt-1">Status: Unknown</div>
+                        <div class="text-slate-600 mt-1">Prior: <span class="font-mono-tech font-semibold">0.40–0.55 mm</span> (consistent with ~220–240 g total pipe mass).</div>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="font-mono-tech font-bold text-slate-800">Internal Diameter (ID)</div>
+                        <div class="text-amber-700 font-semibold mt-1">Status: Unknown</div>
+                        <div class="text-slate-600 mt-1">Prior: <span class="font-mono-tech font-semibold">4.90–5.20 mm</span> overall ID (~4.0–4.4 mm effective vapor core).</div>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="font-mono-tech font-bold text-slate-800">Capillary Wick Structure</div>
+                        <div class="text-amber-700 font-semibold mt-1">Status: Unknown</div>
+                        <div class="text-slate-600 mt-1">Prior: <span class="font-semibold">Sintered Cu powder</span> (or composite sintered/grooved for orientation independence).</div>
+                    </div>
+                    <div class="bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+                        <div class="font-mono-tech font-bold text-slate-800">Working Fluid &amp; Charge</div>
+                        <div class="text-amber-700 font-semibold mt-1">Status: Unknown</div>
+                        <div class="text-slate-600 mt-1">Prior: <span class="font-semibold">Degassed water</span> under sub-atmospheric saturation (~0.5–1.5 g per pipe).</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="surface-area" class="space-y-6">
+            <div>
+                <div class="flex items-center space-x-2 text-xs font-mono-tech uppercase tracking-wider text-[#0052CC] font-bold">
+                    <span>Section 05</span>
+                    <span>•</span>
+                    <span>Part D &amp; Sensitivity Analysis</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Convective Fin Surface-Area Derivation &amp; Parameter Sensitivity</h2>
+                <p class="mt-2 text-slate-600 max-w-4xl leading-relaxed">
+                    To avoid double-counting or crediting soldered contact interfaces with convective airflow, individual fin surface area subtracts the cross-sectional footprints pierced by passing heatpipes on both major faces while accounting for edge thickness, central V-chevron cutouts, lateral sawteeth, and fan-clip grooves.
+                </p>
+            </div>
+
+            <div class="bg-[#0B192C] text-white rounded-xl p-6 shadow-md">
+                <div class="text-xs font-mono-tech uppercase tracking-wider text-cyan-400 mb-2">Analytical Exposed Fin Surface-Area Formulation (Per Fin k)</div>
+                <div class="font-mono-tech text-sm sm:text-base md:text-lg overflow-x-auto py-2 text-blue-100">
+                    A<sub>fin,k</sub> = 2 · ( W<sub>k</sub> · D<sub>k</sub> · &eta;<sub>cut,k</sub> &minus; N<sub>p,k</sub> · &pi; · r<sub>mask</sub><sup>2</sup> ) + 2 · ( W<sub>k</sub> + D<sub>k</sub> ) · &gamma;<sub>perim</sub> · t<sub>f</sub>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-800 text-xs text-slate-300">
+                    <div><span class="font-mono-tech text-cyan-300">&eta;<sub>cut,full</sub> = 0.94</span> (0.91–0.96) planform retention after chevron, 6 sawteeth &amp; clip notches.</div>
+                    <div><span class="font-mono-tech text-cyan-300">&eta;<sub>cut,short</sub> = 0.90</span> (0.86–0.94) planform retention for 7 recessed lower fins.</div>
+                    <div><span class="font-mono-tech text-cyan-300">r<sub>mask</sub> = 3.0 mm</span> (3.4 mm lower bound w/ solder fillet); N<sub>p</sub> = 8 (full) or 5 (short).</div>
+                    <div><span class="font-mono-tech text-cyan-300">&gamma;<sub>perim</sub> = 1.04</span> (1.02–1.06) perimeter elongation factor along serrated edges.</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="card-elevation rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">Surface-Area Bounds by Fin Group</h3>
+                            <span class="text-xs font-mono-tech text-slate-500">13,669 – 15,724 cm²</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                            The 51 full fins of the deeper rear tower contribute <strong class="text-slate-900">7,401.5 cm²</strong> (50.0% of total area), the 51 full fins of the front tower contribute <strong class="text-slate-900">6,680.3 cm²</strong> (45.1%), and all 14 shortened lower fins combined contribute <strong class="text-slate-900">714.4 cm²</strong> (4.8%). Bare inter-fin pipe walls add ~180–210 cm².
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="surfaceAreaBoundsChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="card-elevation rounded-xl p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-lg font-bold text-slate-900">Thermal Modelling Sensitivity of Unknowns</h3>
+                            <span class="text-xs font-mono-tech text-slate-500">&gt;200 W Heat Load Impact</span>
+                        </div>
+                        <p class="text-sm text-slate-600 mb-4 leading-relaxed">
+                            For a MATLAB or Python solver, heat-pipe internal wick/wall resistance and Standard-SKU base crown bondline thickness (NT-H2 compound) dominate junction-to-ambient temperature uncertainty, whereas shortened lower fin dimensions affect bulk thermal resistance by less than 2%.
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="sensitivityChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-elevation rounded-xl p-6 bg-gradient-to-r from-slate-50 to-blue-50/40 border border-blue-200">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div>
+                        <h3 class="text-lg font-bold text-slate-900">Interactive Parametric Solver Input Calculator</h3>
+                        <p class="text-xs text-slate-600">Adjust bounded Class D/E fin parameters within their plausible intervals to compute live inputs for your MATLAB/Python script.</p>
+                    </div>
+                    <button type="button" id="resetCalcBtn" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Reset Nominal Defaults</button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div class="bg-white p-4 rounded-lg border border-slate-200">
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">Fin Thickness (t_f)</span>
+                            <span id="valTf" class="font-mono-tech text-[#0052CC]">0.38 mm</span>
+                        </div>
+                        <input type="range" id="sliderTf" min="0.35" max="0.43" step="0.01" value="0.38" class="w-full accent-[#0052CC]">
+                        <div class="flex justify-between text-[11px] font-mono-tech text-slate-400 mt-1">
+                            <span>0.35 mm</span>
+                            <span>0.43 mm</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border border-slate-200">
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">Clear Air Gap (g_f)</span>
+                            <span id="valGf" class="font-mono-tech text-[#0052CC]">1.60 mm</span>
+                        </div>
+                        <input type="range" id="sliderGf" min="1.50" max="1.65" step="0.01" value="1.60" class="w-full accent-[#0052CC]">
+                        <div class="flex justify-between text-[11px] font-mono-tech text-slate-400 mt-1">
+                            <span>1.50 mm</span>
+                            <span>1.65 mm</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-lg border border-slate-200">
+                        <div class="flex justify-between text-xs font-semibold mb-1">
+                            <span class="text-slate-700">Full-Fin Retention (&eta;_cut,full)</span>
+                            <span id="valEta" class="font-mono-tech text-[#0052CC]">0.94</span>
+                        </div>
+                        <input type="range" id="sliderEta" min="0.91" max="0.96" step="0.01" value="0.94" class="w-full accent-[#0052CC]">
+                        <div class="flex justify-between text-[11px] font-mono-tech text-slate-400 mt-1">
+                            <span>0.91</span>
+                            <span>0.96</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
+                    <div class="bg-white p-3 rounded-lg border border-slate-200">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Fin Pitch (p_f)</div>
+                        <div id="outPitch" class="font-mono-tech text-lg font-bold text-slate-900 mt-1">1.98 mm</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Stack Height</div>
+                        <div id="outHeight" class="font-mono-tech text-lg font-bold text-slate-900 mt-1">113.2 mm</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Front Tower Area</div>
+                        <div id="outFrontArea" class="font-mono-tech text-lg font-bold text-[#0052CC] mt-1">7,038 cm²</div>
+                    </div>
+                    <div class="bg-white p-3 rounded-lg border border-slate-200">
+                        <div class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Rear Tower Area</div>
+                        <div id="outRearArea" class="font-mono-tech text-lg font-bold text-cyan-700 mt-1">7,759 cm²</div>
+                    </div>
+                    <div class="col-span-2 sm:col-span-1 bg-[#0052CC] text-white p-3 rounded-lg shadow-sm">
+                        <div class="text-[11px] uppercase tracking-wider text-blue-200 font-semibold">Total Fin Area</div>
+                        <div id="outTotalArea" class="font-mono-tech text-lg font-bold mt-1">14,796 cm²</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="register" class="space-y-6">
+            <div>
+                <div class="flex items-center space-x-2 text-xs font-mono-tech uppercase tracking-wider text-[#0052CC] font-bold">
+                    <span>Section 06</span>
+                    <span>•</span>
+                    <span>Traceability, Discrepancies &amp; Bibliography</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">Master Geometry Register &amp; Source Audit</h2>
+                <p class="mt-2 text-slate-600 max-w-4xl leading-relaxed">
+                    Every geometric parameter is tagged by empirical provenance: Class A (Manufacturer Specification), Class B (Independent Measurement), Class C (Visual Teardown Observation), Class D (Conservation/Geometric Derivation), or Class E (Bounded Engineering Prior).
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="card-elevation rounded-xl p-4 border-t-4 border-t-rose-500">
+                    <span class="text-[11px] font-mono-tech font-bold uppercase text-rose-600">Discrepancy 01 • Resolved</span>
+                    <h4 class="font-bold text-sm text-slate-900 mt-1">127 mm vs. 152 mm Bare Depth</h4>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                        Noctua's English Infosheet PDF prints 168×150×152 mm for both bare and fan-mounted states. Noctua's live specs table confirms <strong class="text-slate-800">127 mm</strong> bare depth.
+                    </p>
+                </div>
+                <div class="card-elevation rounded-xl p-4 border-t-4 border-t-amber-500">
+                    <span class="text-[11px] font-mono-tech font-bold uppercase text-amber-600">Discrepancy 02 • Resolved</span>
+                    <h4 class="font-bold text-sm text-slate-900 mt-1">+26 vs. +23 Extra Fins</h4>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                        Noctua's features page states +26 extra fins over the original NH-D15 (implying a symmetric 90-fin, 45/tower predecessor), whereas preliminary notes cite +23 fins.
+                    </p>
+                </div>
+                <div class="card-elevation rounded-xl p-4 border-t-4 border-t-cyan-500">
+                    <span class="text-[11px] font-mono-tech font-bold uppercase text-cyan-700">Discrepancy 03 • Bounded</span>
+                    <h4 class="font-bold text-sm text-slate-900 mt-1">1.60 mm vs. ~1.50 mm Fin Gap</h4>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                        Noctua specifies 1.6 mm fin spacing, while Expreview measures ~1.5 mm. Both values are captured inside the <strong class="text-slate-800">1.50–1.65 mm</strong> plausible gap interval.
+                    </p>
+                </div>
+                <div class="card-elevation rounded-xl p-4 border-t-4 border-t-indigo-500">
+                    <span class="text-[11px] font-mono-tech font-bold uppercase text-indigo-600">Discrepancy 04 • Resolved</span>
+                    <h4 class="font-bold text-sm text-slate-900 mt-1">140×140 vs. 140×150 mm Fan</h4>
+                    <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                        TechPowerUp and Club386 misprint the NF-A14x25r G2 frame as 140×150×25 mm; Noctua's official datasheet confirms a square <strong class="text-slate-800">140×140×25 mm</strong> round-frame profile.
+                    </p>
+                </div>
+            </div>
+
+            <div class="card-elevation rounded-xl overflow-hidden">
+                <div class="p-4 sm:p-5 bg-slate-50 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap gap-1.5 text-xs font-semibold">
+                        <button type="button" data-class="ALL" class="reg-filter-btn px-3 py-1.5 rounded-md bg-[#0052CC] text-white transition">All (22)</button>
+                        <button type="button" data-class="A" class="reg-filter-btn px-3 py-1.5 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Class A (Spec)</button>
+                        <button type="button" data-class="BC" class="reg-filter-btn px-3 py-1.5 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Class B/C (Review)</button>
+                        <button type="button" data-class="D" class="reg-filter-btn px-3 py-1.5 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Class D (Derived)</button>
+                        <button type="button" data-class="E" class="reg-filter-btn px-3 py-1.5 rounded-md bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 transition">Class E (Prior)</button>
+                    </div>
+                    <input type="text" id="registerSearch" placeholder="Filter symbol, parameter, or method..." class="w-full sm:w-64 px-3 py-1.5 text-xs rounded-md border border-slate-300 focus:outline-none focus:ring-2 focus:ring-[#0052CC]">
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-slate-200 text-xs">
+                        <thead class="bg-slate-900 text-slate-200 font-mono-tech uppercase">
+                            <tr>
+                                <th class="px-4 py-3 text-left">Parameter</th>
+                                <th class="px-4 py-3 text-left">Symbol</th>
+                                <th class="px-4 py-3 text-left">Nominal Value</th>
+                                <th class="px-4 py-3 text-left">Plausible Bounds</th>
+                                <th class="px-4 py-3 text-left">Class</th>
+                                <th class="px-4 py-3 text-left">Confidence</th>
+                                <th class="px-4 py-3 text-left">Primary Reference &amp; Method</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registerTableBody" class="divide-y divide-slate-200 bg-white">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="card-elevation rounded-xl p-6">
+                <h3 class="text-lg font-bold text-slate-900 mb-3">Verified Source List &amp; Teardown Galleries</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs text-slate-600">
+                    <div>
+                        <h4 class="font-mono-tech font-bold text-[#0052CC] uppercase mb-2">Manufacturer Documentation (Noctua.at)</h4>
+                        <ol class="list-decimal list-inside space-y-1.5">
+                            <li><a href="https://www.noctua.at/en/products/nh-d15-g2/specifications" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Noctua NH-D15 G2 Official Specifications</a> — Dimensions, mass, base &amp; fan ratings.</li>
+                            <li><a href="https://www.noctua.at/en/products/nh-d15-g2/features" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Noctua NH-D15 G2 Official Features</a> — 1.6 mm gap, 5 mm front trim, 59 mm RAM clearance.</li>
+                            <li><a href="https://www.noctua.at/en/products/nh-d15-g2/downloads" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Noctua NH-D15 G2 Official Downloads</a> — Mounting manuals &amp; clearance sheets.</li>
+                            <li><a href="https://cdn.noctua.at/media/noctua_nh_d15_g2_manual_fr.pdf?download=true" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Noctua NH-D15 G2 Installation Manual (PDF)</a> — SecuFirm2+ &amp; 7 mm AM5 offset bars.</li>
+                            <li><a href="https://www.noctua.at/en/products/nh-d15-g2-chromax-black/specifications" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Noctua NH-D15 G2 chromax.black Specifications</a> — Shared macro-geometry check.</li>
+                            <li><span class="font-medium text-slate-800">Uploaded Reference PDFs:</span> <span class="font-mono-tech">noctua_nh_d15_g2_infosheet_en_web.pdf</span> &amp; preliminary summary notes.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h4 class="font-mono-tech font-bold text-cyan-700 uppercase mb-2">Independent Reviews, Teardowns &amp; 3D Scans</h4>
+                        <ol class="list-decimal list-inside space-y-1.5">
+                            <li><a href="https://gamersnexus.net/coolers/noctua-nh-d15-g2-review-benchmarks-hbc-lbc-comparison-best-cpu-coolers" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Gamers Nexus Review &amp; 3D Laser Scans</a> — 0.5 µm coldplate convexity scans &amp; top gallery.</li>
+                            <li><a href="https://www.tweaktown.com/reviews/10878/noctua-nh-d15-g2-lbc-cpu-air-cooler/index.html" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">TweakTown 37-Photo Teardown Gallery</a> — Verified 51+7 fin split, 5-pipe lower span &amp; base pipes.</li>
+                            <li><a href="https://en.overclocking.com/review-noctua-nh-d15-g2/" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Overclocking.com Review &amp; Side Profile Photos</a> — Fin count, PCIe offset &amp; edge serrations.</li>
+                            <li><a href="https://m.expreview.com/94648.html" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Expreview Hardware Analysis</a> — Independent ~1.5 mm fin gap check &amp; 51+7 fin inspection.</li>
+                            <li><a href="https://www.hwcooling.net/en/noctua-nh-d15-g2-meeting-all-our-expectations-review/" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">HWCooling Review &amp; Variant Analysis</a> — Top fin branding &amp; acoustic fan speed offset.</li>
+                            <li><a href="https://www.igorslab.de/en/noctua-nh-d15-g2-chromax-black-review-return-of-the-king-in-black/2/" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Igor'sLAB Inspection</a>, <a href="https://www.tomshardware.com/pc-components/cooling/noctua-eliminates-rattlegate-on-the-nh-d15-g2-cpu-cooler-no-longer-makes-rattling-noises-during-operation" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">Tom's Hardware (Interlock Tabs)</a> &amp; <a href="https://www.techpowerup.com/review/noctua-nh-d15-g2-cpu-cooler/" target="_blank" rel="noopener" class="text-blue-700 hover:underline font-medium">TechPowerUp</a> (Hardware Busters inaccessible during audit).</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-[#0B192C] text-slate-400 py-8 border-t border-slate-800 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+                <span class="text-white font-semibold">Noctua NH-D15 G2 Geometric Reconstruction</span> — Compiled for Academic Heat &amp; Mass Transfer Modelling.
+            </div>
+            <div class="font-mono-tech text-slate-500">
+                All visualizations rendered via HTML5 Canvas &amp; WebGL (Zero SVG / Zero Mermaid).
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        function wrapLabel(label, maxLen = 16) {
+            if (typeof label !== 'string' || label.length <= maxLen) {
+                return label;
+            }
+            const words = label.split(' ');
+            const lines = [];
+            let currentLine = '';
+            for (const word of words) {
+                if (currentLine.length === 0) {
+                    currentLine = word;
+                } else if ((currentLine + ' ' + word).length <= maxLen) {
+                    currentLine += ' ' + word;
+                } else {
+                    lines.push(currentLine);
+                    currentLine = word;
+                }
+            }
+            if (currentLine.length > 0) {
+                lines.push(currentLine);
+            }
+            return lines;
+        }
+
+        const mandatoryTooltipCallback = {
+            title: function(tooltipItems) {
+                const item = tooltipItems[0];
+                let label = item.chart.data.labels[item.dataIndex];
+                if (Array.isArray(label)) {
+                    return label.join(' ');
+                } else {
+                    return label;
+                }
+            }
+        };
+
+        const massLabels = [
+            '116 Ni-Al Fins & Plating (780 g)',
+            '8 Cu Heatpipes, Wick & Solder (230 g)',
+            'Machined Cu Coldplate & Saddle (115 g)',
+            'SecuFirm2+ Steel Crossbar (55 g)'
+        ].map(l => wrapLabel(l, 16));
+
+        new Chart(document.getElementById('massBreakdownChart').getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: massLabels,
+                datasets: [{
+                    data: [780, 230, 115, 55],
+                    backgroundColor: ['#0052CC', '#F97316', '#06B6D4', '#475569'],
+                    borderColor: '#FFFFFF',
+                    borderWidth: 2,
+                    hoverOffset: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: {
+                            boxWidth: 12,
+                            font: { family: 'Inter', size: 11 },
+                            color: '#334155'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: mandatoryTooltipCallback.title,
+                            label: function(ctx) {
+                                const val = ctx.parsed;
+                                const pct = ((val / 1180) * 100).toFixed(1);
+                                return ` ${val} g (${pct}% of 1,180 g bare mass)`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const depthLabels = [
+            'Bare Heatsink Envelope (127.0 mm)',
+            'Dual-Fan Assembly Envelope (152.0 mm)'
+        ].map(l => wrapLabel(l, 16));
+
+        new Chart(document.getElementById('depthDecompositionChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: depthLabels,
+                datasets: [
+                    {
+                        label: 'Front Fan (25.0 mm)',
+                        data: [0, 25.0],
+                        backgroundColor: '#1E293B'
+                    },
+                    {
+                        label: 'Front Tower (47.5 mm)',
+                        data: [47.5, 47.5],
+                        backgroundColor: '#0052CC'
+                    },
+                    {
+                        label: 'Center Fan + Pads (27.0 mm)',
+                        data: [27.0, 27.0],
+                        backgroundColor: '#F97316'
+                    },
+                    {
+                        label: 'Rear Tower (52.5 mm)',
+                        data: [52.5, 52.5],
+                        backgroundColor: '#06B6D4'
+                    }
+                ]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        stacked: true,
+                        max: 160,
+                        title: { display: true, text: 'Axial Depth Along Z-Axis (mm)', font: { size: 11, weight: 'bold' } },
+                        grid: { color: '#E2E8F0' }
+                    },
+                    y: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: { font: { size: 11, weight: '600' } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: mandatoryTooltipCallback.title,
+                            label: function(ctx) {
+                                return ` ${ctx.dataset.label}: ${ctx.parsed.x.toFixed(1)} mm`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const spacingLabels = [
+            'Reconciled Nominal (1.60 mm Clear Gap)',
+            'Expreview Check (~1.50 mm Clear Gap)',
+            'Rejected Hypothesis (1.60 mm Pitch)'
+        ].map(l => wrapLabel(l, 16));
+
+        new Chart(document.getElementById('finSpacingChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: spacingLabels,
+                datasets: [
+                    {
+                        label: 'Total Fin-Stack Height (mm)',
+                        data: [113.2, 107.5, 91.6],
+                        backgroundColor: ['#0052CC', '#06B6D4', '#94A3B8'],
+                        borderRadius: 6,
+                        yAxisID: 'y'
+                    },
+                    {
+                        label: 'Clear Inter-Fin Air Gap (mm)',
+                        data: [1.60, 1.50, 1.20],
+                        backgroundColor: ['#F97316', '#FB923C', '#CBD5E1'],
+                        borderRadius: 6,
+                        yAxisID: 'y1'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        type: 'linear',
+                        position: 'left',
+                        min: 0,
+                        max: 130,
+                        title: { display: true, text: 'Fin-Stack Height (mm)', font: { size: 11, weight: 'bold' } },
+                        grid: { color: '#E2E8F0' }
+                    },
+                    y1: {
+                        type: 'linear',
+                        position: 'right',
+                        min: 0,
+                        max: 2.2,
+                        title: { display: true, text: 'Clear Air Gap (mm)', font: { size: 11, weight: 'bold' } },
+                        grid: { drawOnChartArea: false }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11, weight: '600' } }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: mandatoryTooltipCallback.title
+                        }
+                    }
+                }
+            }
+        });
+
+        const pipeLabels = [
+            'HP1 (PCIe Outer)',
+            'HP2 (Inner Left)',
+            'HP3 (Center Left)',
+            'HP4 (Center Low)',
+            'HP5 (Center High)',
+            'HP6 (Inner Right)',
+            'HP7 (Outer Right)',
+            'HP8 (VRM Outer)'
+        ].map(l => wrapLabel(l, 16));
+
+        new Chart(document.getElementById('heatpipeLengthChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: pipeLabels,
+                datasets: [
+                    {
+                        label: 'Base Evaporator (mm)',
+                        data: [44.6, 44.6, 44.6, 44.6, 44.6, 44.6, 44.6, 44.6],
+                        backgroundColor: '#F97316'
+                    },
+                    {
+                        label: 'Front + Rear Elbows (mm)',
+                        data: [133.3, 101.4, 97.2, 97.0, 101.0, 109.0, 142.8, 155.4],
+                        backgroundColor: '#06B6D4'
+                    },
+                    {
+                        label: 'Embedded Condenser (mm)',
+                        data: [198.4, 226.4, 226.4, 226.4, 226.4, 226.4, 198.4, 198.4],
+                        backgroundColor: '#0052CC'
+                    },
+                    {
+                        label: 'Exposed Dead Tips (mm)',
+                        data: [11.4, 11.4, 11.4, 11.4, 11.4, 11.4, 11.4, 11.4],
+                        backgroundColor: '#64748B'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        stacked: true,
+                        grid: { display: false },
+                        ticks: { font: { size: 10, weight: '600' } }
+                    },
+                    y: {
+                        stacked: true,
+                        max: 450,
+                        title: { display: true, text: 'Centerline Length (mm)', font: { size: 11, weight: 'bold' } },
+                        grid: { color: '#E2E8F0' }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 11, font: { size: 10 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: mandatoryTooltipCallback.title,
+                            label: function(ctx) {
+                                return ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} mm`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const areaScenarioLabels = [
+            'Lower Plausible Bound (13,669 cm²)',
+            'Reconciled Nominal Model (14,796 cm²)',
+            'Upper Plausible Bound (15,724 cm²)'
+        ].map(l => wrapLabel(l, 16));
+
+        new Chart(document.getElementById('surfaceAreaBoundsChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: areaScenarioLabels,
+                datasets: [
+                    {
+                        label: 'Front 51 Full Fins (cm²)',
+                        data: [6249.5, 6680.3, 6985.3],
+                        backgroundColor: '#0052CC',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Rear 51 Full Fins (cm²)',
+                        data: [6947.5, 7401.5, 7722.0],
+                        backgroundColor: '#06B6D4',
+                        borderRadius: 4
+                    },
+                    {
+                        label: 'Combined 14 Short Fins (cm²)',
+                        data: [471.8, 714.4, 1016.8],
+                        backgroundColor: '#F97316',
+                        borderRadius: 4
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 11, weight: '600' } }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        max: 8500,
+                        title: { display: true, text: 'Exposed Convective Area (cm²)', font: { size: 11, weight: 'bold' } },
+                        grid: { color: '#E2E8F0' }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { boxWidth: 12, font: { size: 11 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            title: mandatoryTooltipCallback.title,
+                            label: function(ctx) {
+                                return ` ${ctx.dataset.label}: ${ctx.parsed.y.toFixed(1)} cm²`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        const sensitivityLabels = [
+            'Heatpipe Wall, Wick & Fluid',
+            'Base Crown µm & NT-H2 TIM',
+            'Individual Fin Thickness (t_f)',
+            'Tower Pipe X/Z Stagger',
+            'Chevron, Sawteeth & Tabs',
+            'Shortened Lower Fin Span',
+            'Solder Collar Fillet Height',
+            'Intrinsic PCIe Offset (+10 mm)'
+        ].map(l => wrapLabel(l, 16));
+
+        new Chart(document.getElementById('sensitivityChart').getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: sensitivityLabels,
+                datasets: [{
+                    label: 'Thermal Sensitivity Index (1–10)',
+                    data: [9.5, 9.0, 7.5, 6.0, 5.0, 4.0, 4.0, 3.0],
+                    backgroundColor: [
+                        '#DC2626',
+                        '#EA580C',
+                        '#F97316',
+                        '#0052CC',
+                        '#0284C7',
+                        '#06B6D4',
+                        '#0891B2',
+                        '#64748B'
+                    ],
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        min: 0,
+                        max: 10,
+                        title: { display: true, text: 'Relative Thermal Resistance Impact (>200 W)', font: { size: 11, weight: 'bold' } },
+                        grid: { color: '#E2E8F0' }
+                    },
+                    y: {
+                        grid: { display: false },
+                        ticks: { font: { size: 10, weight: '600' } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            title: mandatoryTooltipCallback.title,
+                            label: function(ctx) {
+                                return ` Thermal Impact Score: ${ctx.parsed.x.toFixed(1)} / 10`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        function renderPlotlyHeatpipes() {
+            const pipes = [
+                { id: 'HP1 (PCIe Outer)', xb: -22.0, xt: -48.0, yEntry: 62.9, color: '#EF4444' },
+                { id: 'HP2', xb: -15.7, xt: -31.4, yEntry: 49.1, color: '#F97316' },
+                { id: 'HP3', xb: -9.4, xt: -14.9, yEntry: 49.1, color: '#EAB308' },
+                { id: 'HP4 (Inner-Low)', xb: -3.1, xt: 1.7, yEntry: 49.1, color: '#10B981' },
+                { id: 'HP5 (Inner-High)', xb: 3.1, xt: 18.3, yEntry: 49.1, color: '#06B6D4' },
+                { id: 'HP6', xb: 9.4, xt: 34.9, yEntry: 49.1, color: '#3B82F6' },
+                { id: 'HP7', xb: 15.7, xt: 51.4, yEntry: 62.9, color: '#6366F1' },
+                { id: 'HP8 (VRM Outer)', xb: 22.0, xt: 68.0, yEntry: 62.9, color: '#8B5CF6' }
+            ];
+
+            const traces = [];
+
+            pipes.forEach(p => {
+                const ptsX = [];
+                const ptsY = [];
+                const ptsZ = [];
+                const labels = [];
+
+                ptsX.push(p.xt); ptsY.push(168.0); ptsZ.push(-37.25);
+                labels.push(`${p.id} Front Tip (${p.xt}, 168.0, -37.3)`);
+
+                ptsX.push(p.xt); ptsY.push(p.yEntry); ptsZ.push(-37.25);
+                labels.push(`${p.id} Front Fin Entry (${p.xt}, ${p.yEntry}, -37.3)`);
+
+                const steps = 12;
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps;
+                    const smoothT = t * t * (3 - 2 * t);
+                    const cx = p.xt + (p.xb - p.xt) * smoothT;
+                    const cy = 7.0 + (p.yEntry - 7.0) * Math.pow(1 - t, 1.8);
+                    const cz = -37.25 + (-22.3 - (-37.25)) * Math.sin((t * Math.PI) / 2);
+                    ptsX.push(Number(cx.toFixed(1)));
+                    ptsY.push(Number(cy.toFixed(1)));
+                    ptsZ.push(Number(cz.toFixed(1)));
+                    labels.push(`${p.id} Front Elbow`);
+                }
+
+                for (let i = 1; i <= steps; i++) {
+                    const t = i / steps;
+                    const smoothT = t * t * (3 - 2 * t);
+                    const cx = p.xb + (p.xt - p.xb) * smoothT;
+                    const cy = 7.0 + (p.yEntry - 7.0) * Math.pow(t, 1.8);
+                    const cz = 22.3 + (39.75 - 22.3) * Math.sin((t * Math.PI) / 2);
+                    ptsX.push(Number(cx.toFixed(1)));
+                    ptsY.push(Number(cy.toFixed(1)));
+                    ptsZ.push(Number(cz.toFixed(1)));
+                    labels.push(`${p.id} Rear Elbow`);
+                }
+
+                ptsX.push(p.xt); ptsY.push(168.0); ptsZ.push(39.75);
+                labels.push(`${p.id} Rear Tip (${p.xt}, 168.0, +39.8)`);
+
+                traces.push({
+                    type: 'scatter3d',
+                    mode: 'lines+markers',
+                    name: p.id,
+                    x: ptsX,
+                    y: ptsY,
+                    z: ptsZ,
+                    text: labels,
+                    hoverinfo: 'text',
+                    line: { color: p.color, width: 6 },
+                    marker: { size: 2.5, color: p.color }
+                });
+            });
+
+            function makeWireBox(x0, x1, y0, y1, z0, z1, name, color) {
+                const bx = [x0, x1, x1, x0, x0, null, x0, x1, x1, x0, x0, null, x0, x0, null, x1, x1, null, x1, x1, null, x0, x0];
+                const by = [y0, y0, y1, y1, y0, null, y0, y0, y1, y1, y0, null, y0, y0, null, y0, y0, null, y1, y1, null, y1, y1];
+                const bz = [z0, z0, z0, z0, z0, null, z1, z1, z1, z1, z1, null, z0, z1, null, z0, z1, null, z0, z1, null, z0, z1];
+                return {
+                    type: 'scatter3d',
+                    mode: 'lines',
+                    name: name,
+                    x: bx,
+                    y: by,
+                    z: bz,
+                    hoverinfo: 'name',
+                    line: { color: color, width: 2, dash: 'dash' }
+                };
+            }
+
+            traces.push(makeWireBox(-25.8, 25.8, 0, 14, -22.3, 22.3, 'Copper Base (44.6×51.6 mm)', '#B45309'));
+            traces.push(makeWireBox(-65.0, 85.0, 62.9, 162.3, -61.0, -13.5, 'Front Tower (Fins 8–58)', '#0052CC'));
+            traces.push(makeWireBox(-65.0, 85.0, 62.9, 162.3, 13.5, 66.0, 'Rear Tower (Fins 8–58)', '#0891B2'));
+
+            const layout = {
+                margin: { l: 0, r: 0, b: 0, t: 10 },
+                paper_bgcolor: 'rgba(0,0,0,0)',
+                showlegend: true,
+                legend: {
+                    font: { size: 10, family: 'JetBrains Mono' },
+                    bgcolor: 'rgba(255,255,255,0.85)',
+                    x: 0.01,
+                    y: 0.99
+                },
+                scene: {
+                    xaxis: { title: 'X Width (mm)', range: [-85, 100], backgroundcolor: '#F8FAFC', gridcolor: '#CBD5E1' },
+                    yaxis: { title: 'Y Height (mm)', range: [0, 180], backgroundcolor: '#F8FAFC', gridcolor: '#CBD5E1' },
+                    zaxis: { title: 'Z Airflow (mm)', range: [-80, 80], backgroundcolor: '#F8FAFC', gridcolor: '#CBD5E1' },
+                    aspectmode: 'manual',
+                    aspectratio: { x: 1.0, y: 1.05, z: 0.95 },
+                    camera: {
+                        eye: { x: 1.55, y: 1.15, z: 1.35 }
+                    }
+                }
+            };
+
+            Plotly.newPlot('plotlyHeatpipe3D', traces, layout, { responsive: true, displayModeBar: true });
+        }
+
+        renderPlotlyHeatpipes();
+
+        let currentBlueprintView = 'all';
+        const blueprintCanvas = document.getElementById('orthographicCanvas');
+        const toggleFansCheck = document.getElementById('toggleFansCheck');
+
+        function drawDimensionLine(ctx, x1, y1, x2, y2, label, offset = 0, vertical = false) {
+            ctx.save();
+            ctx.strokeStyle = '#38BDF8';
+            ctx.fillStyle = '#E0F2FE';
+            ctx.lineWidth = 1;
+            ctx.font = '600 11px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            if (!vertical) {
+                const dy = y1 + offset;
+                ctx.beginPath();
+                ctx.setLineDash([2, 2]);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x1, dy);
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(x2, dy);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(x1, dy);
+                ctx.lineTo(x2, dy);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x1 + 5, dy - 3); ctx.lineTo(x1, dy); ctx.lineTo(x1 + 5, dy + 3);
+                ctx.moveTo(x2 - 5, dy - 3); ctx.lineTo(x2, dy); ctx.lineTo(x2 - 5, dy + 3);
+                ctx.stroke();
+
+                const midX = (x1 + x2) / 2;
+                const textW = ctx.measureText(label).width + 8;
+                ctx.fillStyle = '#0B192C';
+                ctx.fillRect(midX - textW / 2, dy - 8, textW, 16);
+                ctx.fillStyle = '#38BDF8';
+                ctx.fillText(label, midX, dy);
+            } else {
+                const dx = x1 + offset;
+                ctx.beginPath();
+                ctx.setLineDash([2, 2]);
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(dx, y1);
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(dx, y2);
+                ctx.stroke();
+
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(dx, y1);
+                ctx.lineTo(dx, y2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(dx - 3, y1 + 5); ctx.lineTo(dx, y1); ctx.lineTo(dx + 3, y1 + 5);
+                ctx.moveTo(dx - 3, y2 - 5); ctx.lineTo(dx, y2); ctx.lineTo(dx + 3, y2 - 5);
+                ctx.stroke();
+
+                const midY = (y1 + y2) / 2;
+                ctx.save();
+                ctx.translate(dx, midY);
+                ctx.rotate(-Math.PI / 2);
+                const textW = ctx.measureText(label).width + 8;
+                ctx.fillStyle = '#0B192C';
+                ctx.fillRect(-textW / 2, -8, textW, 16);
+                ctx.fillStyle = '#38BDF8';
+                ctx.fillText(label, 0, 0);
+                ctx.restore();
+            }
+            ctx.restore();
+        }
+
+        function drawTopView(ctx, cx, cy, scale, showFans) {
+            ctx.save();
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '700 12px "JetBrains Mono", monospace';
+            ctx.fillText('TOP PROJECTION (X-Z PLANE)', cx - 120, cy - 155);
+
+            ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(cx - 120, cy); ctx.lineTo(cx + 130, cy);
+            ctx.moveTo(cx, cy - 135); ctx.lineTo(cx, cy + 135);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            const fx = cx - 65.0 * scale;
+            const fw = 150.0 * scale;
+            const fz1 = cy - 61.0 * scale;
+            const fd = 47.5 * scale;
+            ctx.fillStyle = 'rgba(0, 82, 204, 0.28)';
+            ctx.strokeStyle = '#60A5FA';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(fx, fz1, fw, fd);
+            ctx.strokeRect(fx, fz1, fw, fd);
+
+            const rz1 = cy + 13.5 * scale;
+            const rd = 52.5 * scale;
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.28)';
+            ctx.strokeStyle = '#22D3EE';
+            ctx.fillRect(fx, rz1, fw, rd);
+            ctx.strokeRect(fx, rz1, fw, rd);
+
+            const bx = cx - 25.8 * scale;
+            const bw = 51.6 * scale;
+            const bz = cy - 22.3 * scale;
+            const bd = 44.6 * scale;
+            ctx.fillStyle = 'rgba(249, 115, 22, 0.45)';
+            ctx.strokeStyle = '#FB923C';
+            ctx.lineWidth = 1.8;
+            ctx.fillRect(bx, bz, bw, bd);
+            ctx.strokeRect(bx, bz, bw, bd);
+
+            const pipeXs = [-48.0, -31.4, -14.9, 1.7, 18.3, 34.9, 51.4, 68.0];
+            ctx.fillStyle = '#FDBA74';
+            pipeXs.forEach(px => {
+                ctx.beginPath();
+                ctx.arc(cx + px * scale, cy - 37.25 * scale, 3.0 * scale, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.beginPath();
+                ctx.arc(cx + px * scale, cy + 39.75 * scale, 3.0 * scale, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            if (showFans) {
+                const fanX = cx - 60.0 * scale;
+                const fanW = 140.0 * scale;
+                const fanD = 25.0 * scale;
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.setLineDash([4, 3]);
+                ctx.strokeRect(fanX, fz1 - fanD, fanW, fanD);
+                ctx.strokeRect(fanX, cy - 12.5 * scale, fanW, fanD);
+                ctx.setLineDash([]);
+            }
+
+            drawDimensionLine(ctx, fx, fz1, fx + fw, fz1, '150.0 mm', showFans ? -48 : -24, false);
+            drawDimensionLine(ctx, fx + fw, fz1, fx + fw, fz1 + fd, '47.5', 22, true);
+            drawDimensionLine(ctx, fx + fw, fz1 + fd, fx + fw, rz1, '27.0', 22, true);
+            drawDimensionLine(ctx, fx + fw, rz1, fx + fw, rz1 + rd, '52.5', 22, true);
+
+            ctx.fillStyle = '#FDBA74';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.fillText('BASE (0,0)', cx - 26, cy + 3);
+            ctx.fillStyle = '#38BDF8';
+            ctx.fillText('+10mm PCIe Shift', cx + 12, fz1 - 8);
+            ctx.restore();
+        }
+
+        function drawFrontView(ctx, cx, baseY, scale, showFans) {
+            ctx.save();
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '700 12px "JetBrains Mono", monospace';
+            ctx.fillText('FRONT INTAKE (X-Y PLANE)', cx - 120, baseY - 295);
+
+            ctx.strokeStyle = '#64748B';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 120, baseY);
+            ctx.lineTo(cx + 135, baseY);
+            ctx.stroke();
+
+            const bx = cx - 25.8 * scale;
+            const bw = 51.6 * scale;
+            const bh = 14.0 * scale;
+            ctx.fillStyle = '#EA580C';
+            ctx.fillRect(bx, baseY - bh, bw, bh);
+
+            const pipeBaseX = [-22.0, -15.7, -9.4, -3.1, 3.1, 9.4, 15.7, 22.0];
+            const pipeTowerX = [-48.0, -31.4, -14.9, 1.7, 18.3, 34.9, 51.4, 68.0];
+            ctx.strokeStyle = '#FB923C';
+            ctx.lineWidth = 4.2 * scale;
+            pipeTowerX.forEach((tx, idx) => {
+                const bxPos = pipeBaseX[idx];
+                const entryY = (idx === 0 || idx === 6 || idx === 7) ? 62.9 : 49.1;
+                ctx.beginPath();
+                ctx.moveTo(cx + bxPos * scale, baseY - 7.0 * scale);
+                ctx.bezierCurveTo(
+                    cx + bxPos * scale, baseY - 32 * scale,
+                    cx + tx * scale, baseY - 30 * scale,
+                    cx + tx * scale, baseY - entryY * scale
+                );
+                ctx.lineTo(cx + tx * scale, baseY - 168.0 * scale);
+                ctx.stroke();
+            });
+
+            const sx = cx - 40.4 * scale;
+            const sw = 84.0 * scale;
+            const sy1 = baseY - 61.3 * scale;
+            const sh = 12.2 * scale;
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.35)';
+            ctx.strokeStyle = '#22D3EE';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(sx, sy1, sw, sh);
+            ctx.strokeRect(sx, sy1, sw, sh);
+
+            const fx = cx - 65.0 * scale;
+            const fw = 150.0 * scale;
+            const fy1 = baseY - 162.3 * scale;
+            const fh = 99.4 * scale;
+            ctx.fillStyle = 'rgba(0, 82, 204, 0.32)';
+            ctx.strokeStyle = '#60A5FA';
+            ctx.fillRect(fx, fy1, fw, fh);
+            ctx.strokeRect(fx, fy1, fw, fh);
+
+            ctx.strokeStyle = 'rgba(147, 197, 253, 0.35)';
+            ctx.lineWidth = 0.8;
+            for (let i = 1; i < 14; i++) {
+                const ly = fy1 + (fh / 14) * i;
+                ctx.beginPath();
+                ctx.moveTo(fx, ly);
+                ctx.lineTo(fx + fw, ly);
+                ctx.stroke();
+            }
+
+            if (showFans) {
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.lineWidth = 1.3;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.arc(cx + 10.0 * scale, baseY - 98.0 * scale, 70.0 * scale, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            drawDimensionLine(ctx, fx + fw, baseY - 168.0 * scale, fx + fw, baseY, '168.0 mm', 26, true);
+            drawDimensionLine(ctx, fx, fy1, fx, baseY - 49.1 * scale, '113.2', -20, true);
+            drawDimensionLine(ctx, sx, baseY - 49.1 * scale, sx + sw, baseY - 49.1 * scale, '~84 mm (7 fins)', 18, false);
+            ctx.restore();
+        }
+
+        function drawSideView(ctx, cz, baseY, scale, showFans) {
+            ctx.save();
+            ctx.fillStyle = '#94A3B8';
+            ctx.font = '700 12px "JetBrains Mono", monospace';
+            ctx.fillText('SIDE PROFILE (Y-Z PLANE)', cz - 115, baseY - 295);
+
+            ctx.strokeStyle = '#64748B';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cz - 135, baseY);
+            ctx.lineTo(cz + 115, baseY);
+            ctx.stroke();
+
+            const bz = cz - 22.3 * scale;
+            const bd = 44.6 * scale;
+            const bh = 14.0 * scale;
+            ctx.fillStyle = '#EA580C';
+            ctx.fillRect(bz, baseY - bh, bd, bh);
+
+            ctx.strokeStyle = '#FB923C';
+            ctx.lineWidth = 4.2 * scale;
+            ctx.beginPath();
+            ctx.moveTo(cz - 37.25 * scale, baseY - 168.0 * scale);
+            ctx.lineTo(cz - 37.25 * scale, baseY - 35.0 * scale);
+            ctx.quadraticCurveTo(cz - 37.25 * scale, baseY - 7.0 * scale, cz - 22.3 * scale, baseY - 7.0 * scale);
+            ctx.lineTo(cz + 22.3 * scale, baseY - 7.0 * scale);
+            ctx.quadraticCurveTo(cz + 39.75 * scale, baseY - 7.0 * scale, cz + 39.75 * scale, baseY - 35.0 * scale);
+            ctx.lineTo(cz + 39.75 * scale, baseY - 168.0 * scale);
+            ctx.stroke();
+
+            const fz = cz - 61.0 * scale;
+            const fd = 47.5 * scale;
+            const fy1 = baseY - 162.3 * scale;
+            const fh = 99.4 * scale;
+            ctx.fillStyle = 'rgba(0, 82, 204, 0.32)';
+            ctx.strokeStyle = '#60A5FA';
+            ctx.lineWidth = 1.5;
+            ctx.fillRect(fz, fy1, fd, fh);
+            ctx.strokeRect(fz, fy1, fd, fh);
+
+            const fsz = cz - 54.75 * scale;
+            const fsd = 35.0 * scale;
+            const sy1 = baseY - 61.3 * scale;
+            const sh = 12.2 * scale;
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.35)';
+            ctx.strokeStyle = '#22D3EE';
+            ctx.fillRect(fsz, sy1, fsd, sh);
+            ctx.strokeRect(fsz, sy1, fsd, sh);
+
+            const rz = cz + 13.5 * scale;
+            const rd = 52.5 * scale;
+            ctx.fillStyle = 'rgba(6, 182, 212, 0.30)';
+            ctx.strokeStyle = '#22D3EE';
+            ctx.fillRect(rz, fy1, rd, fh);
+            ctx.strokeRect(rz, fy1, rd, fh);
+
+            const rsz = cz + 22.25 * scale;
+            ctx.fillRect(rsz, sy1, fsd, sh);
+            ctx.strokeRect(rsz, sy1, fsd, sh);
+
+            if (showFans) {
+                const fanH = 140.0 * scale;
+                const fanY = baseY - 168.0 * scale;
+                const fanD = 25.0 * scale;
+                ctx.fillStyle = 'rgba(226, 232, 240, 0.14)';
+                ctx.strokeStyle = '#E2E8F0';
+                ctx.setLineDash([4, 3]);
+                ctx.fillRect(fz - fanD, fanY, fanD, fanH);
+                ctx.strokeRect(fz - fanD, fanY, fanD, fanH);
+                ctx.fillRect(cz - 12.5 * scale, fanY, fanD, fanH);
+                ctx.strokeRect(cz - 12.5 * scale, fanY, fanD, fanH);
+                ctx.setLineDash([]);
+            }
+
+            drawDimensionLine(ctx, fz, baseY, rz + rd, baseY, '127.0 mm (bare)', 24, false);
+            if (showFans) {
+                drawDimensionLine(ctx, fz - 25.0 * scale, baseY, rz + rd, baseY, '152.0 mm (w/ fans)', 48, false);
+            }
+            drawDimensionLine(ctx, fz, baseY - 49.1 * scale, fz, baseY, '49.1 (≥59 RAM)', -24, true);
+            ctx.restore();
+        }
+
+        function renderBlueprints() {
+            const dpr = window.devicePixelRatio || 1;
+            const rect = blueprintCanvas.getBoundingClientRect();
+            blueprintCanvas.width = rect.width * dpr;
+            blueprintCanvas.height = rect.height * dpr;
+
+            const ctx = blueprintCanvas.getContext('2d');
+            ctx.scale(dpr, dpr);
+
+            const w = rect.width;
+            const h = rect.height;
+            ctx.fillStyle = '#0B192C';
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.strokeStyle = 'rgba(30, 58, 138, 0.35)';
+            ctx.lineWidth = 1;
+            const gridStep = 24;
+            for (let gx = 0; gx < w; gx += gridStep) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+            }
+            for (let gy = 0; gy < h; gy += gridStep) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
+            }
+
+            const showFans = toggleFansCheck.checked;
+
+            if (currentBlueprintView === 'all' && w >= 860) {
+                const colW = w / 3;
+                drawTopView(ctx, colW * 0.48, h * 0.52, 1.35, showFans);
+                drawFrontView(ctx, colW * 1.48, h * 0.78, 1.55, showFans);
+                drawSideView(ctx, colW * 2.52, h * 0.78, 1.55, showFans);
+            } else if (currentBlueprintView === 'top') {
+                drawTopView(ctx, w * 0.5, h * 0.52, Math.min(w / 260, 2.2), showFans);
+            } else if (currentBlueprintView === 'front') {
+                drawFrontView(ctx, w * 0.5, h * 0.80, Math.min(w / 260, 2.1), showFans);
+            } else if (currentBlueprintView === 'side') {
+                drawSideView(ctx, w * 0.5, h * 0.80, Math.min(w / 260, 2.1), showFans);
+            } else {
+                drawFrontView(ctx, w * 0.5, h * 0.80, Math.min(w / 240, 1.85), showFans);
+            }
+        }
+
+        document.querySelectorAll('.blueprint-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.blueprint-btn').forEach(b => {
+                    b.classList.remove('bg-[#0052CC]', 'text-white', 'shadow-sm');
+                    b.classList.add('text-slate-600');
+                });
+                btn.classList.add('bg-[#0052CC]', 'text-white', 'shadow-sm');
+                btn.classList.remove('text-slate-600');
+                currentBlueprintView = btn.getAttribute('data-view');
+                renderBlueprints();
+            });
+        });
+
+        toggleFansCheck.addEventListener('change', renderBlueprints);
+        window.addEventListener('resize', renderBlueprints);
+        setTimeout(renderBlueprints, 100);
+
+        const sliderTf = document.getElementById('sliderTf');
+        const sliderGf = document.getElementById('sliderGf');
+        const sliderEta = document.getElementById('sliderEta');
+
+        function updateParametricCalculator() {
+            const tf = parseFloat(sliderTf.value);
+            const gf = parseFloat(sliderGf.value);
+            const etaFull = parseFloat(sliderEta.value);
+
+            document.getElementById('valTf').textContent = `${tf.toFixed(2)} mm`;
+            document.getElementById('valGf').textContent = `${gf.toFixed(2)} mm`;
+            document.getElementById('valEta').textContent = etaFull.toFixed(2);
+
+            const pitch = tf + gf;
+            const stackH = 58 * tf + 57 * gf;
+
+            const rMask = 3.0;
+            const gammaPerim = 1.04;
+            const hole8 = 8 * Math.PI * rMask * rMask;
+            const hole5 = 5 * Math.PI * rMask * rMask;
+
+            const aFullFront = (2 * (150.0 * 47.5 * etaFull - hole8) + 2 * (150.0 + 47.5) * gammaPerim * tf) / 100.0;
+            const aFullRear = (2 * (150.0 * 52.5 * etaFull - hole8) + 2 * (150.0 + 52.5) * gammaPerim * tf) / 100.0;
+            const aShort = (2 * (84.0 * 35.0 * 0.90 - hole5) + 2 * (84.0 + 35.0) * gammaPerim * tf) / 100.0;
+
+            const frontTower = 51 * aFullFront + 7 * aShort;
+            const rearTower = 51 * aFullRear + 7 * aShort;
+            const totalArea = frontTower + rearTower;
+
+            document.getElementById('outPitch').textContent = `${pitch.toFixed(2)} mm`;
+            document.getElementById('outHeight').textContent = `${stackH.toFixed(1)} mm`;
+            document.getElementById('outFrontArea').textContent = `${Math.round(frontTower).toLocaleString()} cm²`;
+            document.getElementById('outRearArea').textContent = `${Math.round(rearTower).toLocaleString()} cm²`;
+            document.getElementById('outTotalArea').textContent = `${Math.round(totalArea).toLocaleString()} cm²`;
+        }
+
+        [sliderTf, sliderGf, sliderEta].forEach(s => s.addEventListener('input', updateParametricCalculator));
+        document.getElementById('resetCalcBtn').addEventListener('click', () => {
+            sliderTf.value = 0.38;
+            sliderGf.value = 1.60;
+            sliderEta.value = 0.94;
+            updateParametricCalculator();
+        });
+
+        const geometryRegisterData = [
+            { param: 'Overall Height (Bare & w/ Fans)', sym: 'H_total', val: '168.0 mm', bounds: '167.5–168.5 mm', cls: 'A', conf: 'High', ref: 'Noctua Specs Table (Official spec)' },
+            { param: 'Overall Width (Bare & w/ Fans)', sym: 'W_total', val: '150.0 mm', bounds: '149.5–150.5 mm', cls: 'A', conf: 'High', ref: 'Noctua Specs Table (Official spec)' },
+            { param: 'Overall Depth (Without Fans)', sym: 'D_no-fan', val: '127.0 mm', bounds: '126.5–127.5 mm', cls: 'A', conf: 'High', ref: 'Noctua Specs Table (Corrects PDF typo)' },
+            { param: 'Overall Depth (With 2 Fans)', sym: 'D_with-fan', val: '152.0 mm', bounds: '151.5–152.5 mm', cls: 'A', conf: 'High', ref: 'Noctua Specs Table & Infosheet PDF' },
+            { param: 'Bare Heatsink Mass', sym: 'm_bare', val: '1,180 g', bounds: '1,165–1,195 g', cls: 'A', conf: 'High', ref: 'Noctua Specs Table (Official spec)' },
+            { param: 'Heatsink Mass With 2 Fans', sym: 'm_total', val: '1,525 g', bounds: '1,505–1,545 g', cls: 'A', conf: 'High', ref: 'Noctua Specs Table (Official spec)' },
+            { param: 'Coldplate Base Footprint (Z × X)', sym: 'D_b × W_b', val: '44.6 × 51.6 mm', bounds: '44.4–44.8 × 51.4–51.8', cls: 'A', conf: 'High', ref: 'Noctua Specs Table (2,301 mm² area)' },
+            { param: 'Base Convexity (Standard SKU)', sym: '—', val: 'Medium convex', bounds: 'Exact µm unquantified', cls: 'BC', conf: 'High (shape)', ref: 'Gamers Nexus 0.5 µm 3D Laser Scans' },
+            { param: 'Total Fin Count (58 per Tower)', sym: 'N_f', val: '116 fins', bounds: 'Exact integer (58 × 2)', cls: 'A', conf: 'High', ref: 'Noctua Specs + Overclocking/TweakTown count' },
+            { param: 'Full vs. Shortened Fins / Tower', sym: 'N_full / N_short', val: '51 + 7 fins', bounds: 'Exact integers', cls: 'BC', conf: 'High', ref: 'Expreview, Overclocking & TweakTown' },
+            { param: 'Clear Inter-Fin Air Gap', sym: 'g_f', val: '1.60 mm', bounds: '1.50–1.65 mm', cls: 'A', conf: 'Medium', ref: 'Noctua Features vs. Expreview (~1.5 mm)' },
+            { param: 'Individual Fin Thickness', sym: 't_f', val: '0.38 mm', bounds: '0.35–0.43 mm', cls: 'D', conf: 'Medium', ref: 'Derived via 1,180 g mass-volume closure' },
+            { param: 'Center-to-Center Fin Pitch', sym: 'p_f', val: '1.98 mm', bounds: '1.85–2.08 mm', cls: 'D', conf: 'Medium', ref: 'Arithmetic sum (g_f + t_f)' },
+            { param: 'Fin-Stack Vertical Height', sym: 'H_stack', val: '113.2 mm', bounds: '105.8–119.0 mm', cls: 'D', conf: 'Medium', ref: 'Stack summation (58 t_f + 57 g_f)' },
+            { param: 'Front Tower Depth (Airflow Z)', sym: 'D_front', val: '47.5 mm', bounds: '46.5–48.5 mm', cls: 'D', conf: 'Medium', ref: 'Depth closure w/ 5.0 mm front trim' },
+            { param: 'Rear Tower Depth (Airflow Z)', sym: 'D_rear', val: '52.5 mm', bounds: '51.5–53.5 mm', cls: 'D', conf: 'Medium', ref: 'Depth closure w/ 5.0 mm front trim' },
+            { param: 'Inter-Tower Clear Air Gap', sym: 'D_gap', val: '27.0 mm', bounds: '25.0–29.0 mm', cls: 'D', conf: 'Medium', ref: 'Houses 25.0 mm NF-A14x25r G2 fan' },
+            { param: 'Heat-Pipe Count & Outer Dia.', sym: 'N_hp, D_hp', val: '8 × 6.0 mm OD', bounds: '5.95–6.05 mm OD', cls: 'A', conf: 'High', ref: 'Noctua Specs Table (Ni-plated Cu)' },
+            { param: 'Heat-Pipe Base Pitch (X-Axis)', sym: 'p_hp,base', val: '6.29 mm', bounds: '6.17–6.40 mm', cls: 'D', conf: 'Medium', ref: 'Side-to-side packing in 51.6 mm base' },
+            { param: 'Intrinsic Lateral PCIe Offset', sym: 'ΔX_offset', val: '~10.0 mm (+X)', bounds: '6.0–15.0 mm', cls: 'E', conf: 'Low', ref: 'Asymmetric PCIe x16 clearance inference' },
+            { param: 'Combined Exposed Fin Area', sym: 'A_fins,total', val: '14,796 cm²', bounds: '13,669–15,724 cm²', cls: 'D', conf: 'Medium', ref: '1.480 m² across 116 soldered fins' },
+            { param: 'Pipe Wall Thickness & Wick', sym: 't_w, ID', val: 'Unknown (0.45 mm)', bounds: '0.40–0.55 mm wall', cls: 'E', conf: 'Low', ref: 'Unsectioned; sintered Cu + water prior' }
+        ];
+
+        let activeClassFilter = 'ALL';
+        const registerTableBody = document.getElementById('registerTableBody');
+        const registerSearch = document.getElementById('registerSearch');
+
+        function badgeForClass(cls) {
+            if (cls === 'A') return '<span class="px-2 py-0.5 rounded font-mono-tech font-semibold bg-blue-100 text-blue-800">Class A</span>';
+            if (cls === 'BC') return '<span class="px-2 py-0.5 rounded font-mono-tech font-semibold bg-cyan-100 text-cyan-800">Class B/C</span>';
+            if (cls === 'D') return '<span class="px-2 py-0.5 rounded font-mono-tech font-semibold bg-emerald-100 text-emerald-800">Class D</span>';
+            return '<span class="px-2 py-0.5 rounded font-mono-tech font-semibold bg-amber-100 text-amber-800">Class E</span>';
+        }
+
+        function renderRegisterTable() {
+            const q = registerSearch.value.trim().toLowerCase();
+            const filtered = geometryRegisterData.filter(row => {
+                const matchClass = activeClassFilter === 'ALL' || row.cls === activeClassFilter;
+                const matchText = !q ||
+                    row.param.toLowerCase().includes(q) ||
+                    row.sym.toLowerCase().includes(q) ||
+                    row.val.toLowerCase().includes(q) ||
+                    row.ref.toLowerCase().includes(q);
+                return matchClass && matchText;
+            });
+
+            registerTableBody.innerHTML = filtered.map(row => `
+                <tr class="hover:bg-slate-50 transition">
+                    <td class="px-4 py-3 font-semibold text-slate-900">${row.param}</td>
+                    <td class="px-4 py-3 font-mono-tech text-[#0052CC]">${row.sym}</td>
+                    <td class="px-4 py-3 font-mono-tech font-bold text-slate-900">${row.val}</td>
+                    <td class="px-4 py-3 font-mono-tech text-slate-600">${row.bounds}</td>
+                    <td class="px-4 py-3">${badgeForClass(row.cls)}</td>
+                    <td class="px-4 py-3 font-medium text-slate-700">${row.conf}</td>
+                    <td class="px-4 py-3 text-slate-600">${row.ref}</td>
+                </tr>
+            `).join('');
+        }
+
+        document.querySelectorAll('.reg-filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.reg-filter-btn').forEach(b => {
+                    b.classList.remove('bg-[#0052CC]', 'text-white');
+                    b.classList.add('bg-white', 'border', 'border-slate-300', 'text-slate-700');
+                });
+                btn.classList.add('bg-[#0052CC]', 'text-white');
+                btn.classList.remove('bg-white', 'border', 'border-slate-300', 'text-slate-700');
+                activeClassFilter = btn.getAttribute('data-class');
+                renderRegisterTable();
+            });
+        });
+
+        registerSearch.addEventListener('input', renderRegisterTable);
+        renderRegisterTable();
+    </script>
+</body>
+</html>
